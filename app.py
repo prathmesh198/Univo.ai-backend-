@@ -23,11 +23,12 @@ init_db_with_retry()
 # Initialize FastAPI application
 fastapi_app = FastAPI(title="UNIVO.AI Backend", version="1.0.0")
 
-# Allow frontend dev server, Docker frontend, and configured production origins (e.g. Vercel)
+# Allow frontend dev server, Docker frontend, Vercel deployments, and configured production origins
 allow_all_origins = not CORS_ORIGINS or "*" in CORS_ORIGINS
 fastapi_app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"] if allow_all_origins else CORS_ORIGINS,
+    allow_origin_regex=None if allow_all_origins else r"https://.*\.vercel\.app",
     allow_credentials=not allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
