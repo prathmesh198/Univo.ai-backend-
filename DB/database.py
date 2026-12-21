@@ -1,5 +1,6 @@
 """
 Database engine, session factory, startup retry helper, and FastAPI dependency for UNIVO.AI.
+Supports MySQL, PostgreSQL, and SQLite cleanly.
 """
 
 import time
@@ -8,12 +9,15 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 from config import DATABASE_URL
 
-# Create SQLAlchemy engine with pool_pre_ping and pool_recycle for production stability
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    pool_recycle=3600,
+# Configure SQLite thread check only when using SQLite fallback
+is_sqlite = DATABASE_URL.startswith("sqlite")
+engine_kwargs = (
+    {"connect_args": {"check_same_thread": False}}
+    if is_sqlite
+    else {"pool_pre_ping": True, "pool_recycle": 3600}
 )
+
+engine = create_engine(DATABASE_URL, **engine_kwargs)
 
 # Session factory bound to the database engine
 SessionLocal = sessionmaker(

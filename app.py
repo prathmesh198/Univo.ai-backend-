@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from config import APP_ENV, CORS_ORIGINS, validate_production_config
+from config import APP_ENV, CORS_ORIGINS, DATABASE_URL, validate_production_config
 from DB.database import get_db, init_db_with_retry
 from routes import ai, auth, changes, chat, files, folders, projects, teams
 from services.storage import storage_service
@@ -50,10 +50,11 @@ def health_check(db: Session = Depends(get_db)):
         raise HTTPException(status_code=503, detail="Database unavailable")
 
     storage_mode, storage_target = storage_service.get_status()
+    db_backend = "sqlite" if DATABASE_URL.startswith("sqlite") else ("postgresql" if "postgresql" in DATABASE_URL else "mysql")
     return {
         "status": "healthy",
         "env": APP_ENV,
-        "database": "connected",
+        "database": db_backend,
         "storage_mode": storage_mode,
         "storage_target": storage_target,
     }
